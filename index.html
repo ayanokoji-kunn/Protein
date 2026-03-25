@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protein Metabolism — Interactive Textbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:#1c1410;
+  --paper:#faf7f2;
+  --cream:#f3ede3;
+  --warm:#e8dfd0;
+  --border:#d4c9b8;
+  --muted:#8a7d6e;
+  --accent:#8b1a1a;
+  --accent2:#1a4a6b;
+  --accent3:#1a5c32;
+  --gold:#b8860b;
+  --tab-h:52px;
+  --header-h:64px;
+}
+
+html,body{height:100%;overflow:hidden}
+body{font-family:'Crimson Pro',Georgia,serif;background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+
+/* ══ HEADER ══ */
+.header{
+  height:var(--header-h);
+  background:var(--ink);
+  display:flex;align-items:center;
+  padding:0 28px;gap:16px;
+  flex-shrink:0;
+  position:relative;
+  overflow:hidden;
+}
+.header::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.02) 40px,rgba(255,255,255,.02) 41px);
+}
+.header-icon{font-size:26px;position:relative;z-index:1}
+.header-text{position:relative;z-index:1;flex:1}
+.header-title{
+  font-family:'Playfair Display',serif;
+  font-size:16px;font-weight:700;
+  color:#fff;letter-spacing:.3px;
+  line-height:1.2;
+}
+.header-sub{font-size:12px;color:rgba(255,255,255,.45);font-style:italic;margin-top:1px}
+.header-badge{
+  position:relative;z-index:1;
+  background:var(--accent);
+  color:#fff;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;padding:4px 10px;
+  border-radius:3px;letter-spacing:.5px;
+}
+
+/* ══ CHAPTER TABS ══ */
+.tabs-wrapper{
+  height:var(--tab-h);
+  background:var(--cream);
+  border-bottom:2px solid var(--border);
+  flex-shrink:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  display:flex;
+  align-items:stretch;
+  scrollbar-width:none;
+}
+.tabs-wrapper::-webkit-scrollbar{display:none}
+.tabs-inner{display:flex;min-width:max-content;height:100%}
+
+.tab-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:0 20px;
+  border:none;border-bottom:3px solid transparent;
+  background:transparent;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:all .18s;
+  position:relative;
+}
+.tab-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px;color:var(--muted);
+  background:var(--warm);
+  padding:2px 5px;border-radius:2px;
+  letter-spacing:.5px;
+  transition:all .18s;
+}
+.tab-label{
+  font-size:13px;font-weight:400;
+  color:var(--muted);letter-spacing:.1px;
+  transition:color .18s;
+}
+.tab-btn:hover .tab-label{color:var(--ink)}
+.tab-btn:hover .tab-num{background:var(--border)}
+
+.tab-btn.active{border-bottom-color:var(--accent)}
+.tab-btn.active .tab-label{color:var(--ink);font-weight:600}
+.tab-btn.active .tab-num{background:var(--accent);color:#fff}
+
+/* ══ BODY ══ */
+.body-wrap{
+  flex:1;
+  display:flex;
+  overflow:hidden;
+}
+
+/* ══ CONTENT AREA ══ */
+.content-wrap{
+  flex:1;
+  overflow-y:auto;
+  display:flex;flex-direction:column;
+  scrollbar-width:thin;
+  scrollbar-color:var(--border) transparent;
+}
+.content-wrap::-webkit-scrollbar{width:6px}
+.content-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* Chapter views */
+.chapter{display:none;flex-direction:column;flex:1;animation:fadeSlide .25s ease}
+.chapter.active{display:flex}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Chapter intro banner */
+.ch-banner{
+  background:var(--ink);
+  padding:32px 52px 28px;
+  position:relative;overflow:hidden;
+  flex-shrink:0;
+}
+.ch-banner::after{
+  content:'';position:absolute;
+  right:-60px;top:-60px;
+  width:260px;height:260px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(139,26,26,.25),transparent 70%);
+  pointer-events:none;
+}
+.ch-eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;color:rgba(255,255,255,.4);
+  letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:10px;
+}
+.ch-title{
+  font-family:'Playfair Display',serif;
+  font-size:26px;font-weight:900;
+  color:#fff;line-height:1.2;
+  max-width:600px;margin-bottom:8px;
+}
+.ch-desc{
+  font-size:14px;color:rgba(255,255,255,.55);
+  font-style:italic;max-width:540px;line-height:1.6;
+}
+
+/* Progress bar row */
+.progress-row{
+  background:var(--cream);
+  border-bottom:1px solid var(--border);
+  padding:10px 52px;
+  display:flex;align-items:center;gap:16px;
+  flex-shrink:0;
+}
+.page-dots{display:flex;gap:6px;align-items:center}
+.dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--warm);border:1.5px solid var(--border);
+  cursor:pointer;transition:all .15s;flex-shrink:0;
+}
+.dot:hover{background:var(--muted);border-color:var(--muted);transform:scale(1.25)}
+.dot.active{background:var(--accent);border-color:var(--accent);transform:scale(1.3)}
+.progress-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;color:var(--muted);
+  letter-spacing:.5px;margin-left:auto;
+}
+
+/* Page */
+.page{display:none}
+.page.active{display:block;animation:fadeSlide .2s ease}
+
+.page-inner{padding:36px 52px 16px;max-width:820px}
+
+/* Page heading */
+.page-heading{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:700;
+  color:var(--accent);margin-bottom:6px;
+}
+.page-rule{
+  height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--warm));
+  border-radius:1px;margin-bottom:24px;
+  width:100%;max-width:300px;
+}
+
+/* Body text */
+.prose{font-size:16px;line-height:1.85;color:#2c2418}
+.prose p{margin-bottom:14px}
+.prose strong{color:var(--ink);font-weight:600}
+.prose em{font-style:italic;color:var(--muted)}
+.prose ul,.prose ol{margin:10px 0 16px 24px}
+.prose li{margin-bottom:8px;line-height:1.7}
+.prose ul li::marker{color:var(--accent)}
+
+/* Callout boxes */
+.box{
+  border-radius:4px;
+  padding:16px 20px;
+  margin:20px 0;
+  font-size:15px;line-height:1.75;
+  border-left:4px solid;
+}
+.box-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9.5px;font-weight:500;
+  letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:7px;display:block;opacity:.7;
+}
+.box-key{background:#f9f0f0;border-color:var(--accent);color:#3d1515}
+.box-key .box-title{color:var(--accent)}
+.box-note{background:#f0f4f9;border-color:var(--accent2);color:#162036}
+.box-note .box-title{color:var(--accent2)}
+.box-tip{background:#f0f7f3;border-color:var(--accent3);color:#162c1e}
+.box-tip .box-title{color:var(--accent3)}
+.box-warn{background:#fdf5e6;border-color:var(--gold);color:#3d2a00}
+.box-warn .box-title{color:var(--gold)}
+.box-clinical{
+  background:#f5f0fa;border:1px solid #c9b8e8;border-radius:6px;
+  padding:16px 20px;margin:20px 0;font-size:15px;line-height:1.75;
+}
+.box-clinical .box-title{color:#5b2d8e;opacity:1}
+
+/* Reaction formula */
+.reaction{
+  background:#eef2fb;
+  border:1px solid #c5d0ed;
+  border-radius:5px;
+  padding:12px 18px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13.5px;color:#1a2f6b;
+  margin:14px 0;line-height:1.7;
+}
+
+/* Tables */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;border-radius:6px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.tbl th{background:var(--ink);color:#fff;padding:10px 14px;text-align:left;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.5px;font-weight:500}
+.tbl td{padding:9px 14px;border-bottom:1px solid var(--warm);background:#fffdf9;vertical-align:top;line-height:1.55}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--cream)}
+
+/* Step list */
+.steps{list-style:none;counter-reset:s;margin:14px 0}
+.steps li{counter-increment:s;display:flex;gap:14px;margin-bottom:14px;align-items:flex-start}
+.steps li::before{
+  content:counter(s);
+  background:var(--accent2);color:#fff;
+  font-family:'Playfair Display',serif;
+  font-size:12px;font-weight:700;
+  width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:3px;
+}
+
+/* Summary grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.card{
+  background:var(--cream);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:14px 16px;
+}
+.card-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;font-weight:500;
+  color:var(--accent);letter-spacing:.8px;
+  text-transform:uppercase;margin-bottom:7px;
+}
+.card p{font-size:14px;line-height:1.6}
+
+/* Inline tag */
+.tag{
+  display:inline-block;
+  padding:1px 7px;border-radius:3px;
+  font-size:12.5px;font-weight:600;
+  font-family:'IBM Plex Mono',monospace;
+  letter-spacing:.3px;
+  vertical-align:middle;
+  margin:0 1px;
+}
+.tag-red{background:var(--accent);color:#fff}
+.tag-blue{background:var(--accent2);color:#fff}
+.tag-green{background:var(--accent3);color:#fff}
+.tag-gold{background:var(--gold);color:#fff}
+
+/* ══ BOTTOM NAV ══ */
+.bottom-nav{
+  flex-shrink:0;
+  background:var(--cream);
+  border-top:1px solid var(--border);
+  padding:14px 52px;
+  display:flex;align-items:center;gap:12px;
+}
+.nav-btn{
+  display:flex;align-items:center;gap:7px;
+  padding:9px 20px;
+  border:1.5px solid var(--border);
+  border-radius:4px;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Crimson Pro',serif;
+  font-size:15px;font-weight:400;
+  cursor:pointer;
+  transition:all .15s;
+}
+.nav-btn:hover{background:var(--warm);border-color:var(--muted)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
+.nav-btn.primary{
+  background:var(--ink);border-color:var(--ink);color:#fff;
+  font-weight:600;
+}
+.nav-btn.primary:hover{background:#3a2e24;border-color:#3a2e24}
+.page-counter{
+  flex:1;text-align:center;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;color:var(--muted);letter-spacing:.5px;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-icon">📖</div>
+  <div class="header-text">
+    <div class="header-title">Protein Digestion, Amino Acid Absorption &amp; Metabolism</div>
+    <div class="header-sub">Mengistu Welde, Ass. Prof — Jimma University, Ethiopia · 2025</div>
+  </div>
+  <div class="header-badge" id="hbadge">CH 1</div>
+</div>
+
+<!-- CHAPTER TABS -->
+<div class="tabs-wrapper">
+  <div class="tabs-inner" id="tabs-inner"></div>
+</div>
+
+<!-- BODY -->
+<div class="body-wrap">
+  <div class="content-wrap" id="content-wrap">
+    <!-- chapters injected here -->
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn" id="btn-prev" onclick="navigate(-1)">← Prev</button>
+  <div class="page-counter" id="page-counter">Page 1 / 1</div>
+  <button class="nav-btn primary" id="btn-next" onclick="navigate(1)">Next →</button>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   TEXTBOOK DATA
+══════════════════════════════════════════════ */
+const BOOK = [
+  /* ─── CHAPTER 1 ─── */
+  {
+    title:"Introduction & Objectives",
+    desc:"What this module covers and what you will be able to do after studying it",
+    pages:[
+      {
+        heading:"Welcome to This Module",
+        body:`
+          <p>This module provides a comprehensive, step-by-step guide to how the human body handles <strong>protein</strong> — from the moment you swallow a piece of chicken to the moment that protein's nitrogen is excreted as urea in your urine.</p>
+          <p>The subject sits at the crossroads of digestion, cell biology, and metabolic biochemistry. It is taught by <strong>Mengistu Welde</strong> (Ass. Prof., B. Pharm, MSc Medical Biochemistry) at Jimma University, Ethiopia.</p>
+          <div class="box box-note">
+            <span class="box-title">📘 Why This Topic Matters</span>
+            Proteins are not merely structural — every enzyme, hormone, antibody, and signalling molecule is a protein or depends on protein for its creation. Understanding protein metabolism is essential for medicine, pharmacology, and nutrition.
+          </div>
+          <p>This textbook is organised into <strong>8 chapters</strong>. Use the tabs at the top to jump between chapters, and the <em>Next / Prev</em> buttons below to move through pages within each chapter.</p>
+        `
+      },
+      {
+        heading:"Learning Objectives",
+        body:`
+          <p>By the end of this module you should be able to:</p>
+          <ol class="steps">
+            <li>Describe the <strong>mechanism of digestion and absorption</strong> of proteins from mouth to portal blood.</li>
+            <li>List all <strong>proteolytic enzymes</strong> involved, their sources, and their specificities.</li>
+            <li>Explain the concept of the <strong>general amino acid pool</strong> and how it is replenished and consumed.</li>
+            <li>Explain <strong>protein turnover</strong> and how it differs with age and nutritional status.</li>
+            <li>Describe the <strong>two mechanisms of intracellular protein degradation</strong>: lysosomal and ubiquitin–proteasome.</li>
+            <li>Detail the <strong>four mechanisms of amino group removal</strong> (transamination, oxidative deamination, non-oxidative deamination, union deamination) and the purine nucleotide cycle.</li>
+            <li>Explain the <strong>five steps of the urea cycle</strong>, its regulation, and clinical disorders.</li>
+            <li>Describe the major <strong>inborn errors of amino acid metabolism</strong> — PKU, alkaptonuria, albinism, homocystinuria, and maple syrup urine disease.</li>
+          </ol>
+          <div class="box box-tip">
+            <span class="box-title">💡 Study tip</span>
+            Study each chapter in order — later topics build directly on earlier ones. Pay special attention to enzyme names, cofactors, and the <em>clinical correlations</em> in the purple boxes.
+          </div>
+        `
+      }
+    ]
+  },
+
+  /* ─── CHAPTER 2 ─── */
+  {
+    title:"Sources of Protein",
+    desc:"Where amino acids come from — dietary digestion vs. intracellular breakdown",
+    pages:[
+      {
+        heading:"Two Sources of Amino Acids",
+        body:`
+          <p>The human body obtains free amino acids from <strong>two fundamentally different sources</strong>:</p>
+          <div class="grid2">
+            <div class="card">
+              <div class="card-title">Exogenous (Dietary)</div>
+              <p>Dietary proteins consumed in food are digested in the GI tract and absorbed as free amino acids or small peptides. This is the primary <em>external</em> source.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">Endogenous (Intracellular)</div>
+              <p>The body's own proteins are continuously degraded by lysosomes and the ubiquitin–proteasome system, releasing amino acids back into the pool. This is the primary <em>internal</em> source.</p>
+            </div>
+          </div>
+          <p>Both sources continuously replenish the <span class="tag tag-green">Amino Acid Pool</span> — the collective reservoir of free amino acids distributed throughout blood, intracellular fluid, and extracellular spaces.</p>
+          <div class="box box-key">
+            <span class="box-title">🔑 Key Principle</span>
+            Unlike carbohydrates (stored as glycogen) and fats (stored as triglycerides), <strong>amino acids have no dedicated storage form</strong>. They must either be used immediately for synthesis, oxidised for energy, or their nitrogen excreted. This is why dietary protein intake is critically important.
+          </div>
+        `
+      },
+      {
+        heading:"Overview of Proteolytic Enzymes",
+        body:`
+          <p>Dietary proteins are broken down by <span class="tag tag-red">Proteases</span> — enzymes that hydrolyse peptide bonds. They are classified by <em>where</em> they cut the protein chain:</p>
+          <table class="tbl">
+            <thead><tr><th>Type</th><th>Where They Cut</th><th>Key Examples</th><th>Source Organ</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Endopeptidases</strong></td><td>Internal peptide bonds within the chain</td><td>Pepsin, Trypsin, Chymotrypsin, Elastase</td><td>Stomach & Pancreas</td></tr>
+              <tr><td><strong>Exopeptidases</strong></td><td>Terminal residues from the ends of the chain</td><td>Carboxypeptidases A & B, Aminopeptidases</td><td>Pancreas & Intestine</td></tr>
+              <tr><td><strong>Intracellular peptidases</strong></td><td>Small di- / tripeptides inside cells</td><td>Dipeptidases, Tripeptidases</td><td>Enterocyte cytoplasm</td></tr>
+            </tbody>
+          </table>
+          <div class="box box-note">
+            <span class="box-title">📌 Concerted Action</span>
+            No single enzyme can completely digest a protein. <strong>Endopeptidases act first</strong>, fragmenting large proteins into smaller pieces; <strong>exopeptidases then work from the ends</strong> to liberate free amino acids. This coordinated, stepwise process is essential.
+          </div>
+          <div class="box box-warn">
+            <span class="box-title">⚠️ Zymogens</span>
+            Most proteolytic enzymes are synthesised and stored as <strong>inactive precursors called zymogens</strong> (e.g., pepsinogen, trypsinogen). This prevents them from digesting the very cells that produce them. They are only activated at the right place and time.
+          </div>
+        `
+      }
+    ]
+  },
+
+  /* ─── CHAPTER 3 ─── */
+  {
+    title:"Protein Digestion",
+    desc:"Step-by-step breakdown from mouth through stomach to the small intestine",
+    pages:[
+      {
+        heading:"Digestion in the Mouth & Stomach",
+        body:`
+          <p><strong>Mouth:</strong> No protein digestion occurs here. Saliva contains no proteases.</p>
+          <p><strong>Stomach:</strong> This is where digestion begins. The sequence of events:</p>
+          <ol class="steps">
+            <li>Food triggers the gastric mucosa to secrete <span class="tag tag-blue">Gastrin</span> hormone, activating gastric glands.</li>
+            <li><strong>Parietal cells</strong> secrete <span class="tag tag-red">HCl</span>, dropping stomach pH to ~1.5–2.</li>
+            <li>HCl <em>denatures</em> dietary proteins — unfolding their 2° and 3° structures so peptide bonds become more accessible to enzymes.</li>
+            <li><strong>Chief cells</strong> secrete <span class="tag tag-red">Pepsinogen</span> — the inactive zymogen.</li>
+            <li>At low pH, pepsinogen undergoes <em>autocatalytic</em> cleavage → active <strong>Pepsin</strong>.</li>
+          </ol>
+          <div class="box box-key">
+            <span class="box-title">🔑 The Two Roles of HCl</span>
+            (1) Activates pepsinogen → pepsin by altering its conformation.<br>
+            (2) Denatures dietary proteins, making them better substrates for pepsin.
+          </div>
+          <p><strong>Pepsin</strong> is an endopeptidase active at low pH. It cleaves bonds where the carboxyl group is provided by <em>aromatic</em> (Phe, Tyr, Trp) or <em>acidic</em> amino acids, producing oligopeptides and some free amino acids.</p>
+          <div class="box box-note">
+            <span class="box-title">🍼 Special case — Rennin (Chymosin)</span>
+            Present <strong>only in infants</strong>. Clots milk protein casein, slowing its passage through the stomach to allow better digestion. Adults do not produce this enzyme.
+          </div>
+        `
+      },
+      {
+        heading:"Hormonal Control of Intestinal Digestion",
+        body:`
+          <p>When acidic chyme enters the small intestine, two key hormones are released from intestinal mucosa cells:</p>
+          <div class="grid2">
+            <div class="card">
+              <div class="card-title">Secretin</div>
+              <p>Stimulates the pancreas to secrete <strong>bicarbonate (HCO₃⁻)</strong>. This neutralises gastric acid, raising the pH to ~7–7.4 — the optimal range for pancreatic enzymes. Simultaneously, <strong>pepsin is inactivated</strong> at this higher pH.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">CCK (Cholecystokinin)</div>
+              <p>Stimulates pancreatic <strong>acinar cells</strong> to secrete a battery of digestive zymogens (inactive enzyme precursors) into the intestinal lumen.</p>
+            </div>
+          </div>
+          <p>Activation cascade in the intestine:</p>
+          <ol class="steps">
+            <li><span class="tag tag-green">Enteropeptidase</span> (from the intestinal brush border) cleaves Trypsinogen → <strong>Trypsin</strong>.</li>
+            <li><strong>Trypsin</strong> then activates all remaining pancreatic zymogens: Chymotrypsinogen → Chymotrypsin; Proelastase → Elastase; Procarboxypeptidases → Carboxypeptidases A & B.</li>
+          </ol>
+          <div class="box box-key">
+            <span class="box-title">🔑 Trypsin is the Master Activator</span>
+            A deficiency of enteropeptidase or trypsin would impair the <em>entire cascade</em> of intestinal protein digestion, causing severe protein malabsorption.
+          </div>
+        `
+      },
+      {
+        heading:"Pancreatic Endopeptidases",
+        body:`
+          <p>Each pancreatic endopeptidase has a distinct <strong>specificity</strong> — it only cleaves bonds adjacent to certain amino acid side chains:</p>
+          <table class="tbl">
+            <thead><tr><th>Enzyme</th><th>Cleaves next to…</th><th>Special Notes</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Trypsin</strong></td><td>Basic AAs: <em>Lys</em> and <em>Arg</em></td><td>Activated by enteropeptidase; is itself the activator of all other zymogens</td></tr>
+              <tr><td><strong>Chymotrypsin</strong></td><td>Bulky hydrophobic AAs: <em>Leu, Phe, Tyr, Trp</em></td><td>Cleaves bonds with large aromatic/hydrophobic side chains</td></tr>
+              <tr><td><strong>Elastase</strong></td><td>Small side-chain AAs: <em>Gly, Ala, Ser</em></td><td>Specifically digests elastin in tendons/connective tissue of meat</td></tr>
+            </tbody>
+          </table>
+          <div class="box box-tip">
+            <span class="box-title">💡 Memory Tip</span>
+            <strong>T</strong>rypsin → Basic (<strong>K</strong>R) &nbsp;|&nbsp; <strong>C</strong>hymotrypsin → <strong>Ar</strong>omatic/big &nbsp;|&nbsp; <strong>E</strong>lastase → s<strong>m</strong>all
+          </div>
+        `
+      },
+      {
+        heading:"Exopeptidases & Final Digestion",
+        body:`
+          <p>After endopeptidases have fragmented proteins into shorter chains, <span class="tag tag-gold">Exopeptidases</span> remove individual amino acids from the ends:</p>
+          <table class="tbl">
+            <thead><tr><th>Enzyme</th><th>Attacks from…</th><th>Specificity</th><th>Source</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Carboxypeptidase A</strong></td><td>C-terminal end</td><td>Hydrophobic &amp; acidic AAs</td><td>Pancreas</td></tr>
+              <tr><td><strong>Carboxypeptidase B</strong></td><td>C-terminal end</td><td>Basic AAs (Arg, Lys)</td><td>Pancreas</td></tr>
+              <tr><td><strong>Aminopeptidases</strong></td><td>N-terminal end</td><td>Broad (various AAs)</td><td>Intestinal brush border</td></tr>
+              <tr><td><strong>Dipeptidases</strong></td><td>Inside the enterocyte</td><td>Dipeptides → free AAs</td><td>Enterocyte cytoplasm</td></tr>
+              <tr><td><strong>Tripeptidases</strong></td><td>Inside the enterocyte</td><td>Tripeptides → free AAs</td><td>Enterocyte cytoplasm</td></tr>
+            </tbody>
+          </table>
+          <div class="box box-clinical">
+            <span class="box-title">🌍 Clinical Corner — Kwashiorkor</span>
+            A common disease in children in developing countries caused by <strong>protein deficiency</strong> in a diet that is adequate in calories. Children suffer from severe muscle wasting and markedly decreased plasma proteins — especially albumin — leading to oedema, impaired immunity, and stunted growth.
+          </div>
+        `
+      }
+    ]
+  },
+
+  /* ─── CHAPTER 4 ─── */
+  {
+    title:"Amino Acid Absorption",
+    desc:"How free amino acids and small peptides are transported from the gut lumen into the bloodstream",
+    pages:[
+      {
+        heading:"Sodium-Dependent Co-transport",
+        body:`
+          <p>The absorption of free amino acids across the intestinal epithelium is conceptually <strong>identical to monosaccharide absorption</strong> — it relies on sodium-coupled secondary active transport.</p>
+          <ol class="steps">
+            <li>The <span class="tag tag-blue">Na⁺/K⁺-ATPase pump</span> on the <em>basolateral membrane</em> pumps Na⁺ <strong>out</strong>, keeping intracellular [Na⁺] low.</li>
+            <li>This electrochemical gradient drives Na⁺ to flow back <strong>into</strong> the cell across the apical membrane.</li>
+            <li>Apical membrane carriers co-transport <strong>Na⁺ + amino acid together</strong> into the enterocyte.</li>
+            <li>On the basolateral side, amino acids exit into the portal blood via <strong>facilitated transporters</strong>, down their concentration gradient.</li>
+          </ol>
+          <div class="box box-key">
+            <span class="box-title">🔑 Four Carrier Families</span>
+            There are at least four distinct Na⁺-dependent transporters, each handling a different chemical group:
+            <ul style="margin:8px 0 0 18px">
+              <li><strong>Neutral</strong> amino acids (Ala, Gly, Ser, etc.)</li>
+              <li><strong>Basic</strong> amino acids (Lys, Arg, His)</li>
+              <li><strong>Acidic</strong> amino acids (Asp, Glu)</li>
+              <li><strong>Imino acids</strong> (Pro, Hydroxyproline)</li>
+            </ul>
+          </div>
+          <div class="box box-warn">
+            <span class="box-title">⚠️ Competition for transporters</span>
+            Amino acids sharing the same carrier compete with each other. Over-supplementing one amino acid can <strong>slow the absorption of others</strong> in the same group — clinically relevant in nutritional therapy.
+          </div>
+        `
+      },
+      {
+        heading:"Peptide Absorption via PepT1",
+        body:`
+          <p>A substantial fraction of dietary protein is absorbed <em>not</em> as free amino acids, but as intact <strong>di- and tripeptides</strong>.</p>
+          <ol class="steps">
+            <li>Small peptides in the intestinal lumen bind the <span class="tag tag-red">PepT1 transporter</span> on the apical membrane.</li>
+            <li>PepT1 uses a <strong>H⁺ co-transport</strong> mechanism (proton gradient, not sodium) to drive peptide uptake into the enterocyte.</li>
+            <li>Inside the cell, cytoplasmic di- and tripeptidases cleave the peptides into free amino acids.</li>
+            <li>Free amino acids exit via basolateral facilitated transporters into the blood.</li>
+          </ol>
+          <div class="box box-tip">
+            <span class="box-title">💡 Clinical / Nutritional Relevance</span>
+            PepT1-mediated absorption is often <strong>faster and more efficient</strong> than free amino acid transport. Protein hydrolysates in sports nutrition and medical formulas exploit this pathway.
+          </div>
+        `
+      },
+      {
+        heading:"The γ-Glutamyl (Meister) Cycle",
+        body:`
+          <p>A third transport mechanism exists for amino acids entering various <em>tissue</em> cells (beyond the intestine): the <span class="tag tag-gold">γ-Glutamyl Cycle</span>, also known as the <strong>Meister Cycle</strong>.</p>
+          <p>It uses the tripeptide <strong>Glutathione (GSH)</strong> — γ-glutamyl–cysteinyl–glycine — as a carrier molecule:</p>
+          <ol class="steps">
+            <li><span class="tag tag-red">γ-Glutamyl transpeptidase (GGT)</span> on the cell membrane transfers the γ-glutamyl moiety of GSH onto the incoming amino acid, forming a γ-glutamyl–amino acid complex.</li>
+            <li>This complex is transported into the cell.</li>
+            <li>Intracellularly, the amino acid is released, and GSH is regenerated using ATP (6 ATP consumed per cycle).</li>
+          </ol>
+          <div class="box box-clinical">
+            <span class="box-title">🩺 Clinical Marker — GGT</span>
+            Blood levels of <strong>GGT (γ-Glutamyl Transpeptidase)</strong> are routinely measured as a marker of liver damage. Elevated GGT is associated with: viral hepatitis, obstructive biliary disease, alcoholic liver disease, cirrhosis, and cholestasis.
+          </div>
+        `
+      },
+      {
+        heading:"Fate of Absorbed Amino Acids",
+        body:`
+          <p>After absorption, all amino acids enter the portal vein and travel directly to the <strong>liver</strong> — exactly as monosaccharides do.</p>
+          <p>From the liver they join the body's <span class="tag tag-green">Amino Acid Pool</span> and are distributed for:</p>
+          <div class="grid2">
+            <div class="card"><div class="card-title">Protein Synthesis</div><p>Structural proteins, enzymes, hormones, antibodies, receptors — assembled from the pool as needed.</p></div>
+            <div class="card"><div class="card-title">Energy Production</div><p>Carbon skeletons enter the TCA cycle for ATP generation. About 57% of amino acids are catabolised for energy.</p></div>
+            <div class="card"><div class="card-title">Gluconeogenesis</div><p>Glucogenic amino acids converted to glucose during fasting/starvation to maintain blood sugar.</p></div>
+            <div class="card"><div class="card-title">Nitrogen Excretion</div><p>Amino groups removed, converted to <strong>urea</strong> in the liver, and excreted by kidneys in urine.</p></div>
+          </div>
+          <div class="box box-note">
+            <span class="box-title">📌 Tissue Transport</span>
+            All body cells use similar Na⁺-dependent co-transporters to take up amino acids from blood. However, these transporters differ from the intestinal ones in genetic basis, amino acid composition, and specificity.
+          </div>
+        `
+      }
+    ]
+  },
+
+  /* ─── CHAPTER 5 ─── */
+  {
+    title:"Amino Acid Pool & Protein Turnover",
+    desc:"The central role of the amino acid pool, protein turnover rates, and intracellular degradation pathways",
+    pages:[
+      {
+        heading:"The Amino Acid Pool",
+        body:`
+          <p>The <span class="tag tag-green">Amino Acid Pool</span> is the total content of free amino acids in the body — distributed in blood, intracellular fluid, and extracellular spaces. It occupies a <strong>central position</strong> in all protein and amino acid metabolism.</p>
+          <p><strong>Pool is replenished by:</strong></p>
+          <ul class="prose"><li>Dietary amino acids absorbed from the GI tract</li><li>Breakdown of existing body proteins (protein turnover)</li></ul>
+          <p><strong>Pool is depleted by:</strong></p>
+          <ul class="prose"><li>Synthesis of new proteins, enzymes, and nitrogen-containing biomolecules (nucleotides, creatine, neurotransmitters, etc.)</li><li>Catabolism for energy (~57%)</li><li>Gluconeogenesis (fasting)</li><li>Excretion as urea via kidneys</li></ul>
+          <div class="box box-key">
+            <span class="box-title">🔑 No Storage</span>
+            There is <strong>no dedicated storage depot for amino acids</strong>. This makes continuous dietary protein intake essential, especially for growing children and during recovery from illness or injury.
+          </div>
+        `
+      },
+      {
+        heading:"Protein Turnover",
+        body:`
+          <p><span class="tag tag-red">Protein Turnover</span> = the continuous, simultaneous degradation of existing proteins <em>and</em> synthesis of new ones — occurring in all tissues at all times.</p>
+          <table class="tbl">
+            <thead><tr><th>Life Stage / State</th><th>Synthesis vs. Degradation</th><th>Nitrogen Balance</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Growing children</strong></td><td>Synthesis &gt; Degradation</td><td>Positive (+)</td></tr>
+              <tr><td><strong>Healthy adults</strong></td><td>Synthesis ≈ Degradation</td><td>Zero (balanced)</td></tr>
+              <tr><td><strong>Elderly</strong></td><td>Degradation &gt; Synthesis</td><td>Negative (−)</td></tr>
+              <tr><td><strong>Fasting/Starvation</strong></td><td>Degradation &gt;&gt; Synthesis</td><td>Negative (−)</td></tr>
+            </tbody>
+          </table>
+          <p>Every protein has a <strong>biological half-life (t½)</strong> — the time for 50% of the protein to be degraded:</p>
+          <ul class="prose">
+            <li><strong>Short-lived proteins</strong> (5–20 min): regulatory enzymes, transcription factors — turned over rapidly to allow quick control</li>
+            <li><strong>Long-lived proteins</strong> (days–months): structural proteins (collagen, muscle fibres)</li>
+          </ul>
+          <div class="box box-note">
+            <span class="box-title">📌 Digestive Enzyme Recycling</span>
+            A large amount of protein is recycled daily as <strong>digestive enzymes</strong> — secreted into the gut lumen and then reabsorbed after digestion, forming an efficient internal recycling loop.
+          </div>
+        `
+      },
+      {
+        heading:"Lysosomal Protein Degradation",
+        body:`
+          <p>Intracellular protein degradation occurs by <strong>two distinct mechanisms</strong>. The first is <span class="tag tag-blue">Lysosome-Dependent Degradation</span>:</p>
+          <ol class="steps">
+            <li>Damaged, non-functional, or abnormally folded proteins are engulfed by the <strong>lysosome</strong> — a membrane-bound organelle.</li>
+            <li>Inside the lysosome (acidic pH ~4–5), proteases called <span class="tag tag-red">Cathepsins</span> degrade the proteins into free amino acids.</li>
+            <li>There are <strong>18 known cathepsins</strong> (Cathepsin A through T) — all active only in the acidic lysosomal environment.</li>
+          </ol>
+          <p>Degradation products (amino acids and peptides) are exported from the lysosome and either reused for new synthesis or further metabolised for energy.</p>
+          <div class="box box-key">
+            <span class="box-title">🔑 Broader Lysosomal Functions</span>
+            Lysosomes also: (1) destroy invading bacteria and viruses; (2) break down worn-out organelles (autophagy); (3) facilitate <strong>apoptosis</strong> (programmed cell death) when a cell is irreparably damaged.
+          </div>
+        `
+      },
+      {
+        heading:"The Ubiquitin–Proteasome Pathway",
+        body:`
+          <p>The second and highly selective degradation pathway is the <span class="tag tag-blue">Ubiquitin–Proteasome Pathway (UPP)</span>, which operates in the cytosol — completely independent of lysosomes.</p>
+          <p><strong>Ubiquitin (Ub)</strong> is a tiny 76-amino-acid protein found in <em>all</em> eukaryotic cells. It is highly conserved across species. It acts as a molecular "death tag".</p>
+          <table class="tbl">
+            <thead><tr><th>Enzyme</th><th>Name</th><th>Function</th></tr></thead>
+            <tbody>
+              <tr><td><strong>E1</strong></td><td>Ub-Activating Enzyme</td><td>Activates ubiquitin in an ATP-dependent step, making it chemically reactive</td></tr>
+              <tr><td><strong>E2</strong></td><td>Ub-Conjugating Enzyme</td><td>Transfers activated ubiquitin onto the target protein</td></tr>
+              <tr><td><strong>E3</strong></td><td>Ub-Ligase</td><td>Recognises the specific substrate protein and works with E2 to attach ubiquitin</td></tr>
+            </tbody>
+          </table>
+          <ol class="steps">
+            <li>E1, E2, E3 enzymes cooperate to attach a chain of <strong>4–5 ubiquitin molecules</strong> to lysine residues on the target protein.</li>
+            <li>The polyubiquitin chain is recognised by the <span class="tag tag-red">26S Proteasome</span> — a large barrel-shaped protease complex.</li>
+            <li>The tagged protein is threaded into the proteasome barrel and degraded into small peptides and amino acids.</li>
+            <li>Ubiquitin molecules are recycled.</li>
+          </ol>
+          <div class="box box-warn">
+            <span class="box-title">⚠️ Medical Importance of UPP</span>
+            Dysregulation of the UPP is implicated in: <strong>cancer</strong> (failure to degrade tumour suppressors), <strong>Alzheimer's and Parkinson's disease</strong> (misfolded protein aggregation), and inflammatory diseases. Many cancer drugs target the proteasome (e.g., bortezomib).
+          </div>
+        `
+      }
+    ]
+  },
+
+  /* ─── CHAPTER 6 ─── */
+  {
+    title:"Removal of the Amino Group",
+    desc:"The four mechanisms by which nitrogen is removed from amino acids before carbon skeletons are metabolised",
+    pages:[
+      {
+        heading:"Overview — Stage I of Amino Acid Catabolism",
+        body:`
+          <p>Before the carbon skeleton of an amino acid can be used for energy or biosynthesis, its <strong>α-amino group must be removed</strong>. This is <span class="tag tag-red">Stage I</span> of amino acid catabolism.</p>
+          <p>There are four main mechanisms:</p>
+          <div class="grid2">
+            <div class="card"><div class="card-title">1. Transamination</div><p>Transfer of the amino group to α-ketoglutarate → forming glutamate. Occurs in all tissues.</p></div>
+            <div class="card"><div class="card-title">2. Oxidative Deamination</div><p>Direct release of free NH₃ from glutamate. Major route in the liver.</p></div>
+            <div class="card"><div class="card-title">3. Non-oxidative Deamination</div><p>Specific enzymes for Ser, Thr, Cys, His. All tissues.</p></div>
+            <div class="card"><div class="card-title">4. Union (Trans)deamination</div><p>Combination of 1 + 2 — the quantitatively most important route.</p></div>
+          </div>
+          <div class="box box-key">
+            <span class="box-title">🔑 Why Carefully Control Nitrogen Removal?</span>
+            Free <strong>ammonia (NH₃/NH₄⁺) is highly toxic</strong>, especially to the brain. The body must package nitrogen safely and funnel it to the liver for conversion to urea. The amino group removal pathways are precisely regulated to do this.
+          </div>
+        `
+      },
+      {
+        heading:"Transamination",
+        body:`
+          <p><span class="tag tag-blue">Transamination</span> is the transfer of an amino group from an amino acid to an α-keto acid — most commonly <strong>α-ketoglutarate</strong>.</p>
+          <div class="reaction">
+            Amino acid + α-ketoglutarate ⇌ α-keto acid + Glutamate
+          </div>
+          <p>Key characteristics:</p>
+          <ul class="prose">
+            <li>Catalysed by <span class="tag tag-red">Transaminases / Aminotransferases</span></li>
+            <li>Requires <span class="tag tag-gold">Pyridoxal Phosphate (PLP)</span> — the active form of Vitamin B₆ — as cofactor</li>
+            <li>The reaction is <strong>reversible</strong> — it serves in <em>both</em> amino acid degradation AND non-essential amino acid synthesis</li>
+            <li>Almost all amino acids can undergo transamination (exceptions: Lys, Thr, Pro)</li>
+            <li><strong>No net nitrogen removal</strong> occurs — the N is merely transferred to glutamate</li>
+          </ul>
+          <div class="box box-clinical">
+            <span class="box-title">🩺 Liver Function Tests</span>
+            Two clinically important transaminases are measured to detect tissue damage:
+            <ul style="margin:8px 0 0 18px">
+              <li><strong>ALT (Alanine Transaminase / GPT)</strong> — highly liver-specific. Elevated in hepatitis, cirrhosis, alcoholism, drug-induced hepatotoxicity.</li>
+              <li><strong>AST (Aspartate Aminotransferase / GOT)</strong> — elevated in liver AND other tissues (heart, muscle). Used together with ALT for differential diagnosis.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        heading:"Oxidative Deamination",
+        body:`
+          <p><span class="tag tag-red">Oxidative Deamination</span> achieves the <strong>net removal of nitrogen</strong> from the amino acid pool as free NH₃.</p>
+          <p><strong>Pathway I — Glutamate Dehydrogenase (GDH), mainly in liver:</strong></p>
+          <div class="reaction">Glutamate + NAD⁺(or NADP⁺) + H₂O → α-Ketoglutarate + NADH(NADPH) + NH₄⁺</div>
+          <p>This is the most important deamination reaction. GDH is uniquely able to use <em>either</em> NAD⁺ or NADP⁺. The reaction is reversible and also serves as a route for synthesising non-essential amino acids.</p>
+          <div class="box box-key">
+            <span class="box-title">🔑 Regulation of GDH</span>
+            <strong>Activated</strong> by ADP and leucine (low energy signal).<br>
+            <strong>Inhibited</strong> by GTP, ATP, and NADH (high energy signal).<br>
+            This couples amino acid catabolism to the cell's energy status.
+          </div>
+          <p><strong>Pathway II — Amino Acid Oxidases (all tissues):</strong></p>
+          <div class="reaction">Amino acid + FAD + H₂O →(Amino Acid Oxidase)→ α-keto acid + FADH₂ + NH₃</div>
+          <p>These flavoproteins (using FAD) are less important quantitatively. FADH₂ reacts with O₂ → FAD + H₂O₂; catalase then decomposes H₂O₂ → H₂O + O₂.</p>
+        `
+      },
+      {
+        heading:"Non-oxidative Deamination & Union Deamination",
+        body:`
+          <p><span class="tag tag-gold">Non-oxidative Deamination</span> — specific amino acids are deaminated by dedicated enzymes, all requiring PLP (Vitamin B₆):</p>
+          <table class="tbl">
+            <thead><tr><th>Amino Acid</th><th>Product(s)</th><th>Enzyme</th></tr></thead>
+            <tbody>
+              <tr><td>Serine</td><td>Pyruvate + NH₃ + H₂O</td><td>Serine dehydratase</td></tr>
+              <tr><td>Threonine</td><td>α-Ketobutyrate + H₂O + NH₃</td><td>Threonine dehydratase</td></tr>
+              <tr><td>Cysteine</td><td>Pyruvic acid + NH₃ + H₂S</td><td>Cysteine desulfhydratase</td></tr>
+              <tr><td>Histidine</td><td>Urocanic acid + NH₃</td><td>Histidase</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Union (Trans)deamination</strong> — the quantitatively most important pathway:</p>
+          <ol class="steps">
+            <li><strong>Transamination:</strong> Most amino acids transfer their α-amino group to α-ketoglutarate → glutamate (via transaminase + PLP).</li>
+            <li><strong>Oxidative deamination:</strong> Glutamate is then deaminated by <strong>Glutamate Dehydrogenase</strong> → free NH₃ + α-ketoglutarate regenerated.</li>
+          </ol>
+          <div class="box box-note">
+            <span class="box-title">📌 Why This Matters</span>
+            Union deamination allows <em>essentially all amino acids</em> to contribute their nitrogen to the urea cycle — even those that cannot be directly oxidatively deaminated. The regenerated α-ketoglutarate loops back to accept more amino groups.
+          </div>
+        `
+      },
+      {
+        heading:"Ammonia Transport to the Liver",
+        body:`
+          <p>Free NH₃ is toxic. Peripheral tissues must package nitrogen safely and ship it to the liver for urea synthesis. Ammonia travels in <strong>four forms</strong>:</p>
+          <ol class="steps">
+            <li><strong>Free NH₃</strong> — from intestinal bacteria, transported directly via the <em>hepatic portal vein</em>.</li>
+            <li><strong>Glutamine</strong> — NH₃ + glutamate → glutamine (by glutamine synthetase). Major carrier from brain and muscle. Carried in blood.</li>
+            <li><strong>Alanine</strong> — via the Glucose–Alanine Cycle (see below).</li>
+            <li><strong>Glutamate</strong> — from transamination in peripheral tissues.</li>
+          </ol>
+          <div class="box box-key">
+            <span class="box-title">🔑 Glucose–Alanine Cycle</span>
+            During fasting or exercise:<br>
+            <ol style="margin:8px 0 0 18px">
+              <li>Muscle proteins are degraded; amino groups are transferred to pyruvate → <strong>Alanine</strong></li>
+              <li>Alanine travels in blood to the liver</li>
+              <li>In liver: transamination converts alanine → pyruvate → enters gluconeogenesis → glucose sent back to muscle</li>
+              <li>The amino group enters the urea cycle for disposal</li>
+            </ol>
+            This cycle safely transports nitrogen AND provides glucose to muscle — two functions in one.
+          </div>
+          <div class="box box-warn">
+            <span class="box-title">⚠️ The Brain is Especially Vulnerable</span>
+            The brain uses <strong>glutamine synthetase</strong> to immediately fix NH₃ → glutamine. At high blood ammonia levels, this depletes brain α-ketoglutarate (a TCA cycle intermediate) → energy failure in neurons — explaining the neurological symptoms of hyperammonaemia.
+          </div>
+        `
+      }
+    ]
+  },
+
+  /* ─── CHAPTER 7 ─── */
+  {
+    title:"The Urea Cycle",
+    desc:"How the liver converts toxic ammonia into urea — all five steps, regulation, and clinical disorders",
+    pages:[
+      {
+        heading:"Introduction to the Urea Cycle",
+        body:`
+          <p>The <span class="tag tag-red">Urea Cycle</span> (Ornithine Cycle / Krebs–Henseleit Cycle) is the metabolic pathway by which the liver converts toxic <strong>ammonia into urea</strong> for safe excretion in urine. Discovered in <strong>1932</strong> by Hans Krebs and Kurt Henseleit.</p>
+          <div class="grid2">
+            <div class="card"><div class="card-title">Organ</div><p>Almost exclusively the <strong>liver</strong>. Kidneys run partial reactions (up to arginine) but lack arginase — so no urea formed.</p></div>
+            <div class="card"><div class="card-title">Subcellular site</div><p>Steps 1–2 in <strong>mitochondrial matrix</strong>; Steps 3–5 in <strong>cytosol</strong>.</p></div>
+            <div class="card"><div class="card-title">Nitrogen donors</div><p><strong>NH₄⁺</strong> (first nitrogen, from glutamate dehydrogenase) + <strong>Aspartate</strong> (second nitrogen).</p></div>
+            <div class="card"><div class="card-title">Energy cost</div><p><strong>3 ATP</strong> consumed per urea molecule produced.</p></div>
+          </div>
+          <div class="box box-note">
+            <span class="box-title">📌 Three Modes of Nitrogen Excretion</span>
+            <ul style="margin:8px 0 0 18px">
+              <li><strong>Ammonotelic</strong> — excrete NH₃ directly (aquatic fish; diluted with water)</li>
+              <li><strong>Uricotelic</strong> — excrete uric acid (birds, reptiles)</li>
+              <li><strong>Ureotelic</strong> — excrete urea (terrestrial mammals including humans)</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        heading:"The Five Steps of the Urea Cycle",
+        body:`
+          <p>The cycle runs through five sequential reactions. <strong>Steps 1–2</strong> in the mitochondria; <strong>Steps 3–5</strong> in the cytosol:</p>
+          <ol class="steps">
+            <li>
+              <div><strong>[Mitochondria] Carbamoyl Phosphate Synthesis</strong><br>
+              <div class="reaction" style="margin:6px 0">NH₄⁺ + CO₂ + 2 ATP → Carbamoyl Phosphate + 2 ADP + Pᵢ</div>
+              Enzyme: <span class="tag tag-blue">CPS-I (Carbamoyl Phosphate Synthetase I)</span> — rate-limiting step.<br>
+              Activator: <strong>N-Acetylglutamate (NAG)</strong>. Cofactor: Mg²⁺.</div>
+            </li>
+            <li>
+              <div><strong>[Mitochondria] Citrulline Formation</strong><br>
+              <div class="reaction" style="margin:6px 0">Carbamoyl phosphate + Ornithine → Citrulline + Pᵢ</div>
+              Enzyme: <span class="tag tag-blue">OTC (Ornithine Transcarbamoylase)</span>.<br>
+              Citrulline is exported from the mitochondrion into the cytosol.</div>
+            </li>
+            <li>
+              <div><strong>[Cytosol] Argininosuccinate Formation</strong><br>
+              <div class="reaction" style="margin:6px 0">Citrulline + Aspartate + ATP → Argininosuccinate + AMP + PPᵢ</div>
+              Enzyme: Argininosuccinate Synthetase.<br>
+              <em>Aspartate donates the <strong>second nitrogen atom</strong> that will appear in urea.</em></div>
+            </li>
+            <li>
+              <div><strong>[Cytosol] Argininosuccinate Cleavage</strong><br>
+              <div class="reaction" style="margin:6px 0">Argininosuccinate → Arginine + Fumarate</div>
+              Enzyme: Argininosuccinate Lyase.<br>
+              <em>Fumarate enters the TCA cycle — this links the urea and Krebs cycles ("Krebs Bicycle").</em></div>
+            </li>
+            <li>
+              <div><strong>[Cytosol] Urea Release & Ornithine Regeneration</strong><br>
+              <div class="reaction" style="margin:6px 0">Arginine + H₂O → Urea + Ornithine</div>
+              Enzyme: <span class="tag tag-red">Arginase</span> (liver-specific).<br>
+              Ornithine returns to mitochondria to accept the next carbamoyl phosphate → cycle continues.</div>
+            </li>
+          </ol>
+          <div class="box box-key">
+            <span class="box-title">🔑 Net Equation</span>
+            NH₄⁺ + CO₂ + Aspartate + 3 ATP → Urea + Fumarate + 2 ADP + AMP + 4 Pᵢ
+          </div>
+        `
+      },
+      {
+        heading:"Regulation of the Urea Cycle",
+        body:`
+          <p>The urea cycle is primarily regulated by <span class="tag tag-green">feed-forward substrate availability</span> — the more ammonia is produced from protein catabolism, the faster urea is formed. There is no feedback inhibition by the product.</p>
+          <p>Three specific regulatory mechanisms:</p>
+          <ol class="steps">
+            <li><strong>Allosteric activation of CPS-I by NAG (N-Acetylglutamate)</strong><br>
+            NAG is synthesised from Acetyl-CoA + Glutamate by NAG synthase. Arginine stimulates NAG synthase → ↑NAG → ↑CPS-I activity. After protein-rich meals: ↑ glutamate → ↑ NAG → faster urea cycle.</li>
+            <li><strong>Transcriptional induction of urea cycle enzymes</strong><br>
+            A sustained high-protein diet gradually induces expression of all five urea cycle enzymes, increasing the liver's total capacity for nitrogen disposal.</li>
+            <li><strong>Ornithine availability</strong><br>
+            More arginine → more ornithine (via arginase) → faster cycle turnover.</li>
+          </ol>
+          <div class="box box-tip">
+            <span class="box-title">💡 The Krebs Bicycle</span>
+            Fumarate produced in Step 4 enters the cytoplasmic TCA cycle, linking urea synthesis to energy metabolism. Fumarate → Malate → Oxaloacetate → (via transamination) → Aspartate, which re-enters the urea cycle at Step 3. This integration is why the urea cycle is often called a "bicycle."
+          </div>
+        `
+      },
+      {
+        heading:"Urea Cycle Disorders & Hyperammonaemia",
+        body:`
+          <p>A defect in <em>any</em> urea cycle enzyme leads to <span class="tag tag-red">Hyperammonaemia</span> — dangerously elevated blood ammonia (normal range: 15–45 µg/dL).</p>
+          <table class="tbl">
+            <thead><tr><th>Enzyme Deficient</th><th>Disorder Name</th><th>Key Marker</th></tr></thead>
+            <tbody>
+              <tr><td>CPS-I</td><td>CPS-I deficiency</td><td>↑ NH₃, no orotic acid</td></tr>
+              <tr><td>OTC (most common)</td><td>OTC deficiency — X-linked</td><td>↑ NH₃ + ↑ orotic acid in urine</td></tr>
+              <tr><td>Argininosuccinate synthase</td><td>Citrullinaemia</td><td>↑ Citrulline in blood/urine</td></tr>
+              <tr><td>Argininosuccinate lyase</td><td>Argininosuccinic aciduria</td><td>↑ Argininosuccinate</td></tr>
+              <tr><td>Arginase</td><td>Argininaemia</td><td>↑ Arginine; spastic diplegia</td></tr>
+            </tbody>
+          </table>
+          <div class="box box-clinical">
+            <span class="box-title">🧠 Why Is Ammonia So Toxic? (5 Mechanisms)</span>
+            <ol style="margin:8px 0 0 18px;line-height:1.8">
+              <li><strong>TCA cycle depletion:</strong> Excess NH₃ drives reductive amination of α-ketoglutarate → depletes TCA intermediate → energy failure in neurons.</li>
+              <li><strong>GABA deficiency:</strong> Depleted glutamate → ↓ GABA synthesis → loss of inhibitory neurotransmission → seizures.</li>
+              <li><strong>Brain oedema:</strong> Glutamine accumulates → osmotic cell swelling → cerebral oedema.</li>
+              <li><strong>Serotonin excess:</strong> ↑ Tryptophan uptake (in exchange for glutamine) → ↑ serotonin synthesis → bizarre behaviour, slurred speech.</li>
+              <li><strong>Alkalosis:</strong> NH₃ accumulation raises cellular pH, disrupting enzyme function.</li>
+            </ol>
+          </div>
+          <div class="box box-warn">
+            <span class="box-title">⚠️ Acquired Hyperammonaemia</span>
+            More commonly caused by <strong>liver disease</strong> (cirrhosis, alcoholism, hepatitis) than by genetic enzyme defects. A failing liver cannot run the urea cycle adequately, causing ammonia to accumulate — a major component of hepatic encephalopathy.
+          </div>
+        `
+      }
+    ]
+  },
+
+  /* ─── CHAPTER 8 ─── */
+  {
+    title:"TCA Cycle & Carbon Skeletons",
+    desc:"How amino acid carbon skeletons feed the citric acid cycle and support both energy production and biosynthesis",
+    pages:[
+      {
+        heading:"Fate of Carbon Skeletons",
+        body:`
+          <p>After the amino group is removed (Chapter 6), what remains is the <span class="tag tag-gold">α-keto acid</span> carbon skeleton. This feeds into the TCA cycle via different entry points.</p>
+          <p>Amino acids are classified by the products their carbon skeletons produce:</p>
+          <div class="grid2">
+            <div class="card"><div class="card-title">Glucogenic</div><p>Carbon skeletons → pyruvate or TCA intermediates → <strong>glucose</strong> via gluconeogenesis. Important during fasting. (Most amino acids are glucogenic.)</p></div>
+            <div class="card"><div class="card-title">Ketogenic</div><p>Carbon skeletons → acetyl-CoA or acetoacetate → <strong>ketone bodies</strong> or fatty acids. Only Leu and Lys are purely ketogenic.</p></div>
+            <div class="card"><div class="card-title">Both</div><p>Some amino acids (Ile, Phe, Trp, Tyr) yield <em>both</em> glucogenic and ketogenic products.</p></div>
+            <div class="card"><div class="card-title">Non-essential AA synthesis</div><p>TCA intermediates (oxaloacetate, α-ketoglutarate) accept amino groups via transamination → synthesise non-essential amino acids.</p></div>
+          </div>
+        `
+      },
+      {
+        heading:"The Citric Acid (Krebs) Cycle",
+        body:`
+          <p>The <span class="tag tag-blue">Citric Acid Cycle</span> is the central metabolic hub. Acetyl-CoA — derived from the carbon skeletons of carbohydrates, fats, AND amino acids — is completely oxidised to CO₂ and H₂O here, generating reduced coenzymes for ATP production.</p>
+          <p>Also called the <strong>TCA cycle</strong> (tricarboxylic acid) because citrate — the first intermediate — has three carboxyl groups.</p>
+          <div class="box box-key">
+            <span class="box-title">🔑 Net Equation per Turn</span>
+            <div class="reaction">Acetyl-CoA + 3 NAD⁺ + FAD + GDP + Pᵢ + 2H₂O → 2CO₂ + 3NADH + 3H⁺ + FADH₂ + GTP + CoA</div>
+          </div>
+          <p>Three regulatory enzymes control the cycle's rate:</p>
+          <table class="tbl">
+            <thead><tr><th>Enzyme</th><th>Activated by</th><th>Inhibited by</th></tr></thead>
+            <tbody>
+              <tr><td>Citrate synthase</td><td>Low NADH, oxaloacetate</td><td>ATP, NADH, citrate</td></tr>
+              <tr><td>Isocitrate dehydrogenase</td><td>ADP, Ca²⁺</td><td>ATP, NADH</td></tr>
+              <tr><td>α-Ketoglutarate dehydrogenase</td><td>Ca²⁺</td><td>Succinyl-CoA, NADH, ATP</td></tr>
+            </tbody>
+          </table>
+          <div class="box box-note">
+            <span class="box-title">📌 ADP is Rate-Limiting</span>
+            Unless sufficient ADP is available, NADH/FADH₂ oxidation via the electron transport chain stalls → these coenzymes accumulate → TCA enzyme inhibition. The cycle's rate is tightly coupled to the cell's energy demand.
+          </div>
+        `
+      },
+      {
+        heading:"Amphibolic Nature & Anaplerotic Reactions",
+        body:`
+          <p>The TCA cycle is <span class="tag tag-green">Amphibolic</span> — it functions in <em>both catabolism</em> (breaking down fuels) AND <em>anabolism</em> (supplying biosynthetic precursors).</p>
+          <p>Key anabolic uses of TCA intermediates:</p>
+          <ul class="prose">
+            <li><strong>Oxaloacetate</strong> → Aspartate (transamination) → nucleotides, more AAs</li>
+            <li><strong>α-Ketoglutarate</strong> → Glutamate → Proline, Arginine, Gln, etc.</li>
+            <li><strong>Succinyl-CoA</strong> → Porphyrins → Haem (haemoglobin)</li>
+            <li><strong>Citrate</strong> (exported to cytosol) → Acetyl-CoA → Fatty acid &amp; cholesterol synthesis</li>
+          </ul>
+          <p>When intermediates are withdrawn for biosynthesis, the cycle must be refilled by <span class="tag tag-red">Anaplerotic Reactions</span> (Greek: "fill up"):</p>
+          <ol class="steps">
+            <li><strong>Pyruvate carboxylase:</strong> Pyruvate + CO₂ + ATP → <strong>Oxaloacetate</strong> — the major anaplerotic reaction in liver and kidney.</li>
+            <li><strong>Transamination:</strong> Amino acids can be converted to α-ketoglutarate or oxaloacetate.</li>
+            <li><strong>Glutamate dehydrogenase:</strong> Glutamate → α-Ketoglutarate + NH₄⁺.</li>
+            <li><strong>Propionyl-CoA pathway:</strong> From odd-chain fatty acids and Val/Ile → Succinyl-CoA.</li>
+          </ol>
+          <div class="box box-tip">
+            <span class="box-title">💡 Key Principle</span>
+            Without anaplerosis, the TCA cycle would drain to a halt as intermediates are pulled away for biosynthesis. Anaplerotic reactions are the maintenance crew that keeps the cycle spinning.
+          </div>
+        `
+      }
+    ]
+  },
+
+  /* ─── CHAPTER 9 ─── */
+  {
+    title:"Inborn Errors of Amino Acid Metabolism",
+    desc:"Genetic enzyme defects causing toxic accumulation of amino acid metabolites — PKU, alkaptonuria, albinism, homocystinuria, and MSUD",
+    pages:[
+      {
+        heading:"Concept of Inborn Errors",
+        body:`
+          <p><span class="tag tag-red">Inborn errors of metabolism</span> are genetic disorders caused by mutations in genes encoding metabolic enzymes — resulting in absent, reduced, or dysfunctional enzyme activity.</p>
+          <p>Three possible consequences of an enzyme defect in any metabolic pathway:</p>
+          <div class="grid2">
+            <div class="card"><div class="card-title">① Product Deficiency</div><p>Insufficient production of the normal downstream product. e.g., in PKU: not enough tyrosine.</p></div>
+            <div class="card"><div class="card-title">② Substrate Accumulation</div><p>The substrate of the blocked enzyme builds up to toxic levels. e.g., in PKU: phenylalanine accumulates.</p></div>
+            <div class="card"><div class="card-title">③ Alternative Pathways</div><p>Blocked substrate overflows into minor secondary pathways, generating abnormal toxic metabolites. e.g., phenylpyruvate in PKU.</p></div>
+            <div class="card"><div class="card-title">Clinical Result</div><p>Damage to the developing brain is the most common serious consequence, especially if untreated in the neonatal period.</p></div>
+          </div>
+          <div class="box box-note">
+            <span class="box-title">📌 Newborn Screening</span>
+            Many countries screen all newborns using tandem mass spectrometry. <strong>Early detection is critical</strong> — most of these disorders are treatable with dietary modification if caught before irreversible neurological damage occurs.
+          </div>
+        `
+      },
+      {
+        heading:"Phenylketonuria (PKU)",
+        body:`
+          <div class="box box-clinical">
+            <span class="box-title">🧬 Enzyme Defect</span>
+            Deficiency of <strong>Phenylalanine Hydroxylase (PAH)</strong> — the enzyme that hydroxylates phenylalanine → tyrosine. Also requires cofactor <strong>Tetrahydrobiopterin (BH4)</strong>; BH4 deficiency causes "atypical PKU" even with normal PAH.
+          </div>
+          <p><strong>Biochemical consequences:</strong></p>
+          <ol class="steps">
+            <li>Phenylalanine cannot be converted to tyrosine → <strong>accumulates</strong> in blood (normal: 1 mg/dL; PKU: &gt;20 mg/dL).</li>
+            <li>Alternative minor pathways are activated → <strong>phenylpyruvate, phenyllactate, phenylacetate</strong> produced and excreted in urine (hence the name).</li>
+            <li>Tyrosine deficiency → ↓ <strong>dopamine, epinephrine, norepinephrine, melanin, T3/T4</strong>.</li>
+          </ol>
+          <p><strong>Clinical features:</strong></p>
+          <ul class="prose">
+            <li><strong>Mental retardation</strong> (if untreated) — caused by accumulation of phenylalanine and its toxic metabolites disrupting brain development</li>
+            <li><strong>Hypopigmentation</strong> — pale skin, fair hair, blue eyes (↓ melanin due to tyrosine deficiency)</li>
+            <li>Neurological: agitation, hyperactivity, tremors, convulsions</li>
+            <li>Mousy/musty urine odour (due to phenylacetate excretion)</li>
+          </ul>
+          <div class="box box-warn">
+            <span class="box-title">⚠️ Management</span>
+            <ul style="margin:8px 0 0 18px">
+              <li>Low-phenylalanine diet (avoid meat, dairy, aspartame-containing products)</li>
+              <li>Supplement tyrosine (becomes essential in PKU)</li>
+              <li>Sapropterin (synthetic BH4) helps some patients (PAH-responsive PKU)</li>
+              <li>Treatment must begin within <strong>the first weeks of life</strong> to prevent irreversible brain damage</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        heading:"Alkaptonuria & Albinism",
+        body:`
+          <div class="box box-clinical">
+            <span class="box-title">🧬 Alkaptonuria — Enzyme Defect</span>
+            Deficiency of <strong>Homogentisic Acid Oxidase (Homogentisate 1,2-dioxygenase)</strong> in the <em>tyrosine degradation</em> pathway.<br><br>
+            <strong>Result:</strong> Homogentisic acid (HGA) accumulates and is excreted in urine.<br><br>
+            <strong>Clinical features:</strong>
+            <ul style="margin:8px 0 0 18px">
+              <li>Urine turns <strong>black on standing</strong> (HGA is oxidised to dark alkaptone bodies by polyphenol oxidase)</li>
+              <li><strong>Ochronosis</strong> — blue-black discolouration of connective tissue (cartilage, tendons, sclerae)</li>
+              <li><strong>Arthritis</strong> and calcification of joints in later life</li>
+            </ul>
+            <strong>Diagnosis:</strong> Urine darkens on standing; accelerated by sunlight/oxygen exposure.<br>
+            <strong>Management:</strong> Low-protein diet; Phe + Tyr intake &lt;500 mg/day.
+          </div>
+          <div class="box box-clinical" style="margin-top:16px">
+            <span class="box-title">🧬 Albinism — Enzyme Defect</span>
+            Autosomal recessive mutation in the gene for <strong>Tyrosinase</strong> — the rate-limiting enzyme of the <em>melanin biosynthesis</em> pathway.<br><br>
+            <strong>Result:</strong> Complete absence of melanin in skin, hair, and eyes.<br><br>
+            <strong>Clinical features:</strong>
+            <ul style="margin:8px 0 0 18px">
+              <li>White hair, pale/pink skin, pink or light blue eyes</li>
+              <li><strong>Photophobia</strong> (light sensitivity), nystagmus, reduced visual acuity</li>
+              <li>Very high risk of <strong>skin cancer</strong> due to absent UV protection</li>
+            </ul>
+            <strong>Management:</strong> Tinted glasses, sunscreen, protective clothing; regular skin cancer surveillance.
+          </div>
+        `
+      },
+      {
+        heading:"Homocystinuria & Maple Syrup Urine Disease",
+        body:`
+          <div class="box box-clinical">
+            <span class="box-title">🧬 Homocystinuria — Enzyme Defect</span>
+            Deficiency of <strong>Cystathionine β-Synthase</strong> — the enzyme that converts homocysteine → cystathionine (in the methionine → cysteine pathway).<br><br>
+            <strong>Result:</strong> Homocysteine and methionine accumulate; blood cysteine is markedly ↓.<br><br>
+            <strong>Clinical features:</strong>
+            <ul style="margin:8px 0 0 18px">
+              <li>Mental retardation</li>
+              <li>Ectopia lentis (lens dislocation)</li>
+              <li><strong>Vascular thromboembolism</strong> — homocysteine damages vascular endothelium</li>
+              <li>Skeletal abnormalities (Marfan-like)</li>
+            </ul>
+            <strong>Diagnosis:</strong> Positive cyanide-nitroprusside test in urine; urinary homocystine &gt;300 mg/24h.<br>
+            <strong>Management:</strong> Low methionine, high cysteine diet; high-dose <strong>Vitamin B6</strong> (PLP cofactor) helps some patients.
+          </div>
+          <div class="box box-clinical" style="margin-top:16px">
+            <span class="box-title">🧬 Maple Syrup Urine Disease (MSUD) — Enzyme Defect</span>
+            Deficiency of the <strong>Branched-Chain α-Ketoacid Dehydrogenase Complex (BCKAD)</strong>.<br>
+            Affects catabolism of <em>Valine, Leucine, and Isoleucine</em>.<br><br>
+            <strong>Result:</strong> Branched-chain keto acids accumulate → characteristic maple syrup / burnt sugar odour in urine.<br><br>
+            <strong>Clinical features:</strong>
+            <ul style="margin:8px 0 0 18px">
+              <li>Symptoms in <strong>first week of life</strong></li>
+              <li>Severe neurological: convulsions, mental retardation, vomiting, coma</li>
+              <li>Metabolic acidosis; <strong>death within year 1 if untreated</strong></li>
+            </ul>
+            <strong>Management:</strong> Lifelong dietary restriction of Leu, Val, Ile using specialised low-BCAA medical formula.
+          </div>
+          <div class="box box-key">
+            <span class="box-title">🔑 Common Theme Across All Inborn Errors</span>
+            Enzyme block → substrate accumulates → toxic metabolites generated via alternative pathways → <strong>irreversible brain damage if not detected and treated early</strong>. Newborn screening + dietary management can prevent most disability.
+          </div>
+        `
+      }
+    ]
+  }
+];
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let curChap = 0;
+let curPage = 0;
+
+/* ══════════════════════════════════════════════
+   BUILD DOM
+══════════════════════════════════════════════ */
+const tabsInner = document.getElementById('tabs-inner');
+const contentWrap = document.getElementById('content-wrap');
+
+BOOK.forEach((ch, ci) => {
+  // Tab
+  const tab = document.createElement('button');
+  tab.className = 'tab-btn' + (ci === 0 ? ' active' : '');
+  tab.id = `tab-${ci}`;
+  tab.innerHTML = `<span class="tab-num">Ch.${ci+1}</span><span class="tab-label">${ch.title}</span>`;
+  tab.onclick = () => goChapter(ci);
+  tabsInner.appendChild(tab);
+
+  // Chapter container
+  const chDiv = document.createElement('div');
+  chDiv.className = 'chapter' + (ci === 0 ? ' active' : '');
+  chDiv.id = `ch-${ci}`;
+
+  // Banner
+  chDiv.innerHTML = `
+    <div class="ch-banner">
+      <div class="ch-eyebrow">Chapter ${ci+1} · ${ch.pages.length} page${ch.pages.length>1?'s':''}</div>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-desc">${ch.desc}</div>
+    </div>
+    <div class="progress-row">
+      <div class="page-dots" id="dots-${ci}"></div>
+      <div class="progress-label" id="plabel-${ci}">Page 1 / ${ch.pages.length}</div>
+    </div>
+  `;
+
+  // Dots
+  ch.pages.forEach((pg, pi) => {
+    const dot = document.createElement('button');
+    dot.className = 'dot' + (pi === 0 ? ' active' : '');
+    dot.title = pg.heading;
+    dot.setAttribute('aria-label', `Page ${pi+1}: ${pg.heading}`);
+    dot.onclick = () => goPage(ci, pi);
+    chDiv.querySelector(`#dots-${ci}`).appendChild(dot);
+  });
+
+  // Pages
+  ch.pages.forEach((pg, pi) => {
+    const pgDiv = document.createElement('div');
+    pgDiv.className = 'page' + (pi === 0 ? ' active' : '');
+    pgDiv.id = `pg-${ci}-${pi}`;
+    pgDiv.innerHTML = `
+      <div class="page-inner">
+        <div class="page-heading">${pg.heading}</div>
+        <div class="page-rule"></div>
+        <div class="prose">${pg.body}</div>
+      </div>
+    `;
+    chDiv.appendChild(pgDiv);
+  });
+
+  contentWrap.appendChild(chDiv);
+});
+
+/* ══════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════ */
+function goChapter(ci, pi = 0) {
+  // deactivate old
+  document.getElementById(`ch-${curChap}`)?.classList.remove('active');
+  document.getElementById(`tab-${curChap}`)?.classList.remove('active');
+
+  curChap = ci;
+  curPage = pi;
+
+  document.getElementById(`ch-${ci}`).classList.add('active');
+  document.getElementById(`tab-${ci}`).classList.add('active');
+
+  // scroll tab into view
+  document.getElementById(`tab-${ci}`).scrollIntoView({inline:'center', behavior:'smooth'});
+
+  renderPage(ci, pi);
+  contentWrap.scrollTop = 0;
+  document.getElementById('hbadge').textContent = `CH ${ci+1}`;
+}
+
+function goPage(ci, pi) {
+  const prev = document.querySelector(`#ch-${ci} .page.active`);
+  prev?.classList.remove('active');
+
+  document.querySelectorAll(`#dots-${ci} .dot`).forEach((d, i) => d.classList.toggle('active', i === pi));
+  document.getElementById(`pg-${ci}-${pi}`).classList.add('active');
+  document.getElementById(`plabel-${ci}`).textContent = `Page ${pi+1} / ${BOOK[ci].pages.length}`;
+
+  curPage = pi;
+  updateNav();
+  contentWrap.scrollTop = 0;
+}
+
+function renderPage(ci, pi) {
+  goPage(ci, pi);
+}
+
+function navigate(dir) {
+  const ch = BOOK[curChap];
+  const newPi = curPage + dir;
+
+  if (newPi >= 0 && newPi < ch.pages.length) {
+    goPage(curChap, newPi);
+  } else if (dir > 0 && curChap < BOOK.length - 1) {
+    goChapter(curChap + 1, 0);
+  } else if (dir < 0 && curChap > 0) {
+    goChapter(curChap - 1, BOOK[curChap - 1].pages.length - 1);
+  }
+}
+
+function updateNav() {
+  const ch = BOOK[curChap];
+  const isFirst = curChap === 0 && curPage === 0;
+  const isLast  = curChap === BOOK.length - 1 && curPage === ch.pages.length - 1;
+  const isLastPage = curPage === ch.pages.length - 1;
+
+  document.getElementById('btn-prev').disabled = isFirst;
+  document.getElementById('btn-next').disabled = isLast;
+  document.getElementById('btn-next').textContent = (!isLastPage) ? 'Next →' : (curChap < BOOK.length - 1 ? 'Next Chapter →' : 'Next →');
+  document.getElementById('page-counter').textContent = `Chapter ${curChap+1} · Page ${curPage+1} / ${ch.pages.length}`;
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   navigate(-1);
+});
+
+updateNav();
+</script>
+</body>
+</html>
